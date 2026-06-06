@@ -1,0 +1,24 @@
+{
+  "cuentas": {
+    "compensacion": "1110030100210506",
+    "rechazos": "1110030200100000"
+  },
+  "reglas_trans": {
+    "compensacion": {
+      "tipos_movimiento": [0],
+      "codigos_transaccion": []
+    },
+    "rechazos": {
+      "tipos_movimiento": [5],
+      "codigos_transaccion": ["CR"]
+    }
+  },
+  "tolerancia_monto": 0.01,
+  "liquidacion": {
+    "dias_habiles_post_efectivo": 1,
+    "agencias": {
+      "28": { "dias_habiles_post_efectivo": 2, "nota": "Liquida martes" },
+      "9": { "dias_habiles_post_efectivo": 1, "nota": "Liquida lunes" }
+    }
+  }
+}

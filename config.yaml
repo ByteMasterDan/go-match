@@ -1,0 +1,6 @@
+parametros: "./parametros.json"
+bic_map: "./datos_bancos_bic.csv"
+db: "./compensa.db"
+server_port: 8080
+ventana_reintento_dias: 3
+ventana_riesgo_fraude_dias: 2

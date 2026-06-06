@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Compensa - Conciliacion Forense</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <h1>Compensa</h1>
+        <p>Conciliacion forense</p>
+      </div>
+      <nav>
+        <button class="nav-btn active" data-view="dashboard">Dashboard</button>
+        <button class="nav-btn" data-view="reconcile">Conciliar</button>
+        <button class="nav-btn" data-view="history">Historial</button>
+        <button class="nav-btn" data-view="anomalies">Anomalias</button>
+        <button class="nav-btn" data-view="cheques">Cheques</button>
+        <button class="nav-btn" data-view="open-items">Saldos abiertos</button>
+        <button class="nav-btn" data-view="parametros">Parametros</button>
+        <button class="nav-btn" data-view="datos">Almacen CSV</button>
+      </nav>
+      <div class="run-selector">
+        <label for="run-select">Corrida activa</label>
+        <select id="run-select"></select>
+      </div>
+    </aside>
+
+    <main class="content">
+      <!-- Dashboard -->
+      <section id="view-dashboard" class="view active">
+        <header class="view-header">
+          <h2>Dashboard EOD</h2>
+          <span id="dashboard-run-label" class="muted"></span>
+        </header>
+        <div id="brecha-banner" class="banner hidden"></div>
+        <div class="kpi-grid" id="kpi-grid"></div>
+        <div class="card">
+          <h3>Anomalias por severidad</h3>
+          <div id="severity-counts" class="severity-grid"></div>
+        </div>
+      </section>
+
+      <!-- Reconcile -->
+      <section id="view-reconcile" class="view">
+        <header class="view-header"><h2>Nueva conciliacion</h2></header>
+        <p class="muted card help-text">
+          Conciliacion directa de un dia: sube CSV y ejecuta sin guardar en el almacen temporal.
+          Para rangos amplios use <strong>Almacen CSV</strong>.
+        </p>
+        <form id="reconcile-form" class="card form-card">
+          <div class="field">
+            <label for="reconcile-date">Fecha operativa (YYYYMMDD)</label>
+            <input type="text" id="reconcile-date" pattern="\d{8}" placeholder="20260528" required>
+          </div>
+          <div class="field">
+            <label for="file-trans">TRANS (CSV)</label>
+            <input type="file" id="file-trans" accept=".csv" required>
+          </div>
+          <div class="field">
+            <label for="file-ckscan">CKSCAN (CSV)</label>
+            <input type="file" id="file-ckscan" accept=".csv" required>
+          </div>
+          <div class="field">
+            <label for="file-sicom">SICOM (CSV)</label>
+            <input type="file" id="file-sicom" accept=".csv" required>
+          </div>
+          <button type="submit" class="btn primary" id="btn-reconcile">Ejecutar conciliacion</button>
+          <p id="reconcile-status" class="status-msg"></p>
+        </form>
+      </section>
+
+      <!-- History -->
+      <section id="view-history" class="view">
+        <header class="view-header"><h2>Historial de corridas</h2></header>
+        <div class="table-wrap card">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th><th>Fecha</th><th>Cargos</th><th>Saldo vivo</th>
+                <th>Brecha</th><th>Anomalias</th><th>Creado</th><th></th>
+              </tr>
+            </thead>
+            <tbody id="history-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Anomalies -->
+      <section id="view-anomalies" class="view">
+        <header class="view-header">
+          <h2>Anomalias</h2>
+          <button class="btn secondary" id="btn-export-anomalies">Export CSV</button>
+        </header>
+        <div class="filters card">
+          <input type="text" id="filter-anomaly-q" placeholder="Buscar...">
+          <select id="filter-anomaly-severity">
+            <option value="">Todas las severidades</option>
+            <option value="Critica">Critica</option>
+            <option value="Alta">Alta</option>
+            <option value="Media">Media</option>
+            <option value="Baja">Baja</option>
+          </select>
+          <button class="btn secondary" id="btn-filter-anomalies">Filtrar</button>
+        </div>
+        <div class="table-wrap card">
+          <table>
+            <thead>
+              <tr><th>Severidad</th><th>Codigo</th><th>Mensaje</th><th>Entidad</th><th>Tipo</th></tr>
+            </thead>
+            <tbody id="anomalies-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Cheques -->
+      <section id="view-cheques" class="view">
+        <header class="view-header"><h2>Cheques</h2></header>
+        <div class="filters card">
+          <input type="text" id="filter-event-q" placeholder="Buscar cuenta, NIU, cheque...">
+          <select id="filter-event-lifecycle">
+            <option value="">Todos los lifecycle</option>
+            <option value="Liquidado">Liquidado</option>
+            <option value="Escaneado">Escaneado</option>
+            <option value="Anomalia">Anomalia</option>
+            <option value="RechazadoSICOM">RechazadoSICOM</option>
+            <option value="RechazadoManual">RechazadoManual</option>
+            <option value="PendienteLiquidacion">PendienteLiquidacion</option>
+          </select>
+          <button class="btn secondary" id="btn-filter-events">Filtrar</button>
+        </div>
+        <div class="table-wrap card">
+          <table>
+            <thead>
+              <tr>
+                <th>Cheque</th><th>Cuenta</th><th>Monto</th><th>Estado</th>
+                <th>Lifecycle</th><th>NIU</th><th>SICOM</th><th>Trans</th><th>Anom.</th>
+              </tr>
+            </thead>
+            <tbody id="events-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Open items -->
+      <section id="view-open-items" class="view">
+        <header class="view-header"><h2>Saldos abiertos</h2></header>
+        <div class="table-wrap card">
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Fecha</th><th>Codigo</th><th>Entidad</th><th>Monto</th><th>Descripcion</th><th></th></tr>
+            </thead>
+            <tbody id="open-items-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Parametros -->
+      <section id="view-parametros" class="view">
+        <header class="view-header"><h2>Parametros contables</h2></header>
+        <p class="muted card help-text">
+          Fuente unica: <code>parametros.json</code> — los cambios aplican a nuevas conciliaciones sin reiniciar el servidor.
+          Configure las cuentas contables y reglas TRANS (TRAGLN, TRADCC, TRACDE) usadas en la conciliacion.
+        </p>
+        <form id="parametros-form" class="param-grid">
+          <div class="card param-block">
+            <h3>Compensacion (ingreso de cheques)</h3>
+            <div class="field">
+              <label for="param-cuenta-comp">Cuenta contable TRAGLN</label>
+              <input type="text" id="param-cuenta-comp" required pattern="\d+" placeholder="1110030100210506">
+              <small class="hint">Use la cuenta contable real (TRAGLN). En CSV puede aparecer truncada por Excel; se conserva la original aqui.</small>
+            </div>
+            <div class="field">
+              <label for="param-tipos-comp">Tipos movimiento TRADCC (separados por coma)</label>
+              <input type="text" id="param-tipos-comp" required placeholder="0">
+              <small class="hint">0 = cargos</small>
+            </div>
+            <div class="field">
+              <label for="param-codigos-comp">Codigos transaccion TRACDE (opcional)</label>
+              <input type="text" id="param-codigos-comp" placeholder="CI,MD">
+              <small class="hint">Vacio = aceptar todos los codigos</small>
+            </div>
+          </div>
+          <div class="card param-block">
+            <h3>Rechazos de compensacion</h3>
+            <div class="field">
+              <label for="param-cuenta-rech">Cuenta contable TRAGLN</label>
+              <input type="text" id="param-cuenta-rech" required pattern="\d+" placeholder="1110030200100000">
+            </div>
+            <div class="field">
+              <label for="param-tipos-rech">Tipos movimiento TRADCC (separados por coma)</label>
+              <input type="text" id="param-tipos-rech" required placeholder="5">
+              <small class="hint">5 = abonos</small>
+            </div>
+            <div class="field">
+              <label for="param-codigos-rech">Codigos transaccion TRACDE</label>
+              <input type="text" id="param-codigos-rech" placeholder="CR">
+            </div>
+          </div>
+          <div class="card param-block">
+            <h3>Liquidacion SICOM por agencia</h3>
+            <div class="field">
+              <label for="param-liq-default">Dias habiles post-efectivo (default)</label>
+              <input type="number" id="param-liq-default" min="1" step="1" value="1" required>
+              <small class="hint">1 = dia habil siguiente (vie→lun). En fines de semana varia por agencia.</small>
+            </div>
+            <div class="field">
+              <label for="param-liq-agencias">Reglas por agencia (I11BRN / TRABRN)</label>
+              <textarea id="param-liq-agencias" rows="4" placeholder="28,2,Liquida martes&#10;9,1,Liquida lunes"></textarea>
+              <small class="hint">Una linea por agencia: codigo,dias_habiles,nota opcional</small>
+            </div>
+          </div>
+          <div class="card param-block">
+            <h3>General</h3>
+            <div class="field">
+              <label for="param-tolerancia">Tolerancia monto (USD)</label>
+              <input type="number" id="param-tolerancia" step="0.01" min="0.01" required value="0.01">
+            </div>
+          </div>
+          <div class="param-actions">
+            <button type="submit" class="btn primary">Guardar parametros</button>
+            <button type="button" class="btn secondary" id="btn-param-defaults">Restaurar defaults</button>
+          </div>
+          <p id="parametros-status" class="status-msg"></p>
+        </form>
+      </section>
+
+      <!-- Staging -->
+      <section id="view-datos" class="view">
+        <header class="view-header"><h2>Almacen temporal de CSV</h2></header>
+        <p class="muted card help-text">
+          Buffer de trabajo en SQLite: cargue dias, concilie un rango fusionado y borre cuando termine.
+          Las corridas guardadas en Historial <strong>no se eliminan</strong> al borrar este almacen.
+        </p>
+        <div class="kpi-grid" id="staging-summary"></div>
+        <div class="card staging-actions">
+          <h3>Operaciones por rango</h3>
+          <div class="range-row">
+            <div class="field">
+              <label for="range-from">Desde (YYYYMMDD)</label>
+              <input type="text" id="range-from" pattern="\d{8}" placeholder="20260501">
+            </div>
+            <div class="field">
+              <label for="range-to">Hasta (YYYYMMDD)</label>
+              <input type="text" id="range-to" pattern="\d{8}" placeholder="20260531">
+            </div>
+            <div class="range-buttons">
+              <button type="button" class="btn primary" id="btn-reconcile-range">Conciliar rango</button>
+              <button type="button" class="btn secondary" id="btn-delete-range">Eliminar rango</button>
+              <button type="button" class="btn secondary" id="btn-filter-range">Filtrar tabla</button>
+            </div>
+          </div>
+          <div class="range-buttons">
+            <button type="button" class="btn secondary" id="btn-delete-selected">Eliminar seleccionados</button>
+            <button type="button" class="btn secondary danger" id="btn-purge-staging">Vaciar almacen</button>
+          </div>
+          <p id="staging-action-status" class="status-msg"></p>
+        </div>
+        <form id="import-form" class="card form-card">
+          <h3>Importar dia</h3>
+          <div class="field">
+            <label for="import-date">Fecha operativa (YYYYMMDD)</label>
+            <input type="text" id="import-date" pattern="\d{8}" placeholder="20260528" required>
+          </div>
+          <div class="field">
+            <label for="import-nota">Nota (opcional)</label>
+            <input type="text" id="import-nota" placeholder="Cierre ventanilla agencia 28">
+          </div>
+          <div class="field">
+            <label for="import-trans">TRANS (opcional si ya cargado)</label>
+            <input type="file" id="import-trans" accept=".csv">
+          </div>
+          <div class="field">
+            <label for="import-ckscan">CKSCAN</label>
+            <input type="file" id="import-ckscan" accept=".csv">
+          </div>
+          <div class="field">
+            <label for="import-sicom">SICOM</label>
+            <input type="file" id="import-sicom" accept=".csv">
+          </div>
+          <button type="submit" class="btn primary">Importar al almacen</button>
+          <p id="import-status" class="status-msg"></p>
+        </form>
+        <div class="card">
+          <h3>Explorar registros</h3>
+          <div class="staging-tabs">
+            <button type="button" class="btn secondary staging-tab active" data-source="trans">TRANS</button>
+            <button type="button" class="btn secondary staging-tab" data-source="ckscan">CKSCAN</button>
+            <button type="button" class="btn secondary staging-tab" data-source="sicom">SICOM</button>
+          </div>
+          <div class="filters card" style="margin-top: 1rem;">
+            <input type="text" id="records-fecha" pattern="\d{8}" placeholder="Fecha (YYYYMMDD, opcional)">
+            <input type="text" id="records-q" placeholder="Buscar cuenta, monto, descripcion...">
+            <button type="button" class="btn secondary" id="btn-records-filter">Filtrar registros</button>
+          </div>
+          <p id="records-meta" class="muted" style="margin: 0.75rem 0;"></p>
+          <div class="table-wrap">
+            <table>
+              <thead id="records-head"></thead>
+              <tbody id="records-body"></tbody>
+            </table>
+          </div>
+          <div class="range-buttons" style="margin-top: 0.75rem;">
+            <button type="button" class="btn secondary" id="btn-records-prev">Anterior</button>
+            <button type="button" class="btn secondary" id="btn-records-next">Siguiente</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Dias en almacen</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th><input type="checkbox" id="staging-select-all" title="Seleccionar todos"></th>
+                  <th>Fecha</th><th>TRANS</th><th>CKSCAN</th><th>SICOM</th>
+                  <th>Completo</th><th>Nota</th><th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="data-days-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="modal" class="modal hidden">
+    <div class="modal-content card">
+      <h3>Resolver saldo abierto</h3>
+      <p id="modal-desc" class="muted"></p>
+      <div class="field">
+        <label for="resolve-nota">Nota de auditoria</label>
+        <textarea id="resolve-nota" rows="3" required></textarea>
+      </div>
+      <div class="modal-actions">
+        <button class="btn secondary" id="btn-modal-cancel">Cancelar</button>
+        <button class="btn primary" id="btn-modal-confirm">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
